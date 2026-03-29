@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mt-3">
+    <!-- Product Search Section -->
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">All Products</h5>
+            </div>
+            <div class="card-body">
+                <div class="input-group mb-3">
+                    <input type="text" id="product_search" class="form-control form-control-sm" placeholder="Search Product..." onkeyup="filterProducts()">
+                </div>
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-hover table-sm">
+                        <thead class="table-secondary sticky-top">
+                            <tr>
+                                <th>Name</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="product_table">
+                            {% for prod in products %}
+                            <tr>
+                                <td>{{ prod.name }}</td>
+                                <td>₹{{ prod.price }}</td>
+                                <td>{{ prod.qty }}</td>
+                                <td>
+                                    <button class="btn btn-primary btn-sm" onclick="addToCart({{ prod | tojson }})">
+                                        <i class="fas fa-cart-plus"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="alert alert-info mt-2 p-1 small text-center">
+                    Note: Enter 0 quantity to remove product from cart
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Middle Section: Customer & Cart -->
+    <div class="col-md-5">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-light">
+                <h6 class="mb-0">Customer Details</h6>
+            </div>
+            <div class="card-body p-2">
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <input type="text" id="customer_name" class="form-control form-control-sm" placeholder="Customer Name">
+                    </div>
+                    <div class="col-md-6">
+                        <input type="text" id="customer_contact" class="form-control form-control-sm" placeholder="Contact Number">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">Cart</h6>
+                <span id="cart_count" class="badge bg-secondary">Total Items: 0</span>
+            </div>
+            <div class="card-body p-0" style="max-height: 300px; overflow-y: auto;">
+                <table class="table table-sm table-bordered m-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Price</th>
+                            <th style="width: 80px;">Qty</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cart_table">
+                        <!-- Items dynamically added here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Calculator and Mini Forms -->
+        <div class="row g-2">
+            <div class="col-md-12">
+                <div class="card bg-light p-2 shadow-sm border-0">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-4">
+                            <label class="small fw-bold">Name</label>
+                            <input type="text" id="selected_pname" readonly class="form-control form-control-sm bg-white">
+                        </div>
+                        <div class="col-4">
+                            <label class="small fw-bold">Price</label>
+                            <input type="text" id="selected_pprice" readonly class="form-control form-control-sm bg-white">
+                        </div>
+                        <div class="col-4">
+                            <label class="small fw-bold">Qty</label>
+                            <input type="number" id="selected_pqty" value="1" min="1" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-6">
+                            <button class="btn btn-secondary btn-sm w-100" onclick="clearCart()">Clear Cart</button>
+                        </div>
+                        <div class="col-6">
+                            <button class="btn btn-warning btn-sm w-100 fw-bold" onclick="updateCartFromFields()">Update Cart</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bill Area Section -->
+    <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Bill Area</h5>
+            </div>
+            <div class="card-body p-0">
+                <textarea id="bill_area" class="form-control border-0 rounded-0" style="height: 300px; font-family: monospace; font-size: 12px;" readonly></textarea>
+                
+                <div class="p-2 border-top">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="small fw-bold">Bill Amount</span>
+                        <span id="bill_amount" class="text-primary fw-bold">₹0</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="small fw-bold text-success">Discount (5%)</span>
+                        <span id="discount_amount" class="text-success fw-bold">₹0</span>
+                    </div>
+                    <div class="d-flex justify-content-between border-top pt-1 mt-1">
+                        <span class="fw-bold">Net Pay</span>
+                        <span id="net_pay" class="text-danger fw-bold fs-5">₹0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer p-2 bg-white border-0">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <button class="btn btn-success btn-sm w-100 py-2 fw-bold" onclick="generateBill()"><i class="fas fa-file-invoice"></i> Generate</button>
+                    </div>
+                    <div class="col-6">
+                        <button class="btn btn-info btn-sm w-100 py-2 fw-bold text-white" onclick="printBill()"><i class="fas fa-print"></i> Print</button>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-secondary btn-sm w-100 py-2" onclick="location.reload()">Clear All</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let cart = [];
+let currentProduct = null;
+
+function filterProducts() {
+    let input = document.getElementById('product_search').value.toLowerCase();
+    let rows = document.getElementById('product_table').getElementsByTagName('tr');
+    for (let row of rows) {
+        let name = row.getElementsByTagName('td')[0].innerText.toLowerCase();
+        row.style.display = name.includes(input) ? '' : 'none';
+    }
+}
+
+function addToCart(prod) {
+    currentProduct = prod;
+    document.getElementById('selected_pname').value = prod.name;
+    document.getElementById('selected_pprice').value = prod.price;
+    document.getElementById('selected_pqty').value = 1;
+}
+
+function updateCartFromFields() {
+    if (!currentProduct) return alert('Select a product first');
+    let qty = parseInt(document.getElementById('selected_pqty').value);
+    if (qty > currentProduct.qty) return alert('Not enough stock!');
+    
+    let existingItem = cart.find(item => item.pid === currentProduct.pid);
+    if (existingItem) {
+        existingItem.qty = qty;
+        if (qty <= 0) cart = cart.filter(item => item.pid !== currentProduct.pid);
+    } else {
+        if (qty > 0) cart.push({...currentProduct, qty: qty});
+    }
+    renderCart();
+}
+
+function renderCart() {
+    let table = document.getElementById('cart_table');
+    table.innerHTML = '';
+    let amount = 0;
+    cart.forEach(item => {
+        let row = table.insertRow();
+        row.insertCell(0).innerText = item.name;
+        row.insertCell(1).innerText = '₹' + item.price;
+        row.insertCell(2).innerText = item.qty;
+        let total = parseFloat(item.price) * item.qty;
+        row.insertCell(3).innerText = '₹' + total.toFixed(2);
+        amount += total;
+    });
+    
+    document.getElementById('cart_count').innerText = `Total Items: ${cart.length}`;
+    document.getElementById('bill_amount').innerText = '₹' + amount.toFixed(2);
+    let discount = amount * 0.05;
+    document.getElementById('discount_amount').innerText = '₹' + discount.toFixed(2);
+    document.getElementById('net_pay').innerText = '₹' + (amount - discount).toFixed(2);
+}
+
+function clearCart() {
+    cart = [];
+    renderCart();
+}
+
+function generateBill() {
+    if (cart.length === 0) return alert('Cart is empty!');
+    let name = document.getElementById('customer_name').value;
+    let contact = document.getElementById('customer_contact').value;
+    if (!name || !contact) return alert('Customer details required!');
+    
+    let data = {
+        customer_name: name,
+        customer_contact: contact,
+        cart: cart,
+        bill_amount: document.getElementById('bill_amount').innerText,
+        discount: document.getElementById('discount_amount').innerText,
+        net_pay: document.getElementById('net_pay').innerText
+    };
+    
+    fetch('{{ url_for("billing") }}', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            document.getElementById('bill_area').value = result.bill_content;
+            alert('Bill Generated Successfully!');
+        }
+    });
+}
+
+function printBill() {
+    let content = document.getElementById('bill_area').value;
+    if (!content) return alert('Generate a bill first!');
+    let win = window.open('', '', 'height=500,width=500');
+    win.document.write('<pre>' + content + '</pre>');
+    win.print();
+    win.close();
+}
+</script>
+{% endblock %}

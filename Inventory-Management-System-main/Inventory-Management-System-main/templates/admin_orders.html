@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mt-3">
+        <div class="col-md-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>Order Management</h5>
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-light btn-sm">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ 'danger' if category == 'danger' else 'success' if category == 'success' else 'info' }} alert-dismissible fade show" role="alert">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th style="width: 10%">Order ID</th>
+                                    <th style="width: 15%">Employee</th>
+                                    <th style="width: 15%">Product</th>
+                                    <th style="width: 10%">Quantity</th>
+                                    <th style="width: 12%">Total Price</th>
+                                    <th style="width: 15%">Order Date</th>
+                                    <th style="width: 15%">Status</th>
+                                    <th style="width: 12%">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if orders %}
+                                    {% for order in orders %}
+                                    <tr>
+                                        <td><strong>#{{ order.oid }}</strong></td>
+                                        <td>{{ order.employee_name }}</td>
+                                        <td>{{ order.product_name }}</td>
+                                        <td>{{ order.quantity }}</td>
+                                        <td>₹{{ "%.2f"|format(order.total_price) }}</strong></td>
+                                        <td>{{ order.order_date }}</td>
+                                        <td>
+                                            <span class="badge 
+                                                {% if order.status == 'Pending' %}bg-warning text-dark
+                                                {% elif order.status == 'Approved' %}bg-success
+                                                {% elif order.status == 'Rejected' %}bg-danger
+                                                {% else %}bg-secondary{% endif %}">
+                                                {{ order.status }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if order.status == 'Pending' %}
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <form action="{{ url_for('orders') }}" method="POST" class="d-inline">
+                                                        <input type="hidden" name="oid" value="{{ order.oid }}">
+                                                        <input type="hidden" name="action" value="update_status">
+                                                        <input type="hidden" name="status" value="Approved">
+                                                        <button type="submit" class="btn btn-success btn-sm" title="Approve Order">
+                                                            <i class="fas fa-check"></i>
+                                                        </button>
+                                                    </form>
+                                                    <form action="{{ url_for('orders') }}" method="POST" class="d-inline">
+                                                        <input type="hidden" name="oid" value="{{ order.oid }}">
+                                                        <input type="hidden" name="action" value="update_status">
+                                                        <input type="hidden" name="status" value="Rejected">
+                                                        <button type="submit" class="btn btn-danger btn-sm" title="Reject Order">
+                                                            <i class="fas fa-times"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            {% else %}
+                                                <span class="text-muted small">No action</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="8" class="text-center text-muted py-4">
+                                            <i class="fas fa-inbox me-2"></i>No orders found
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-group-sm {
+        display: flex;
+        gap: 2px;
+    }
+</style>
+{% endblock %}

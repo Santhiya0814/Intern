@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card-stat bg-employee">
+            <h3><i class="fas fa-users mb-2"></i></h3>
+            <h4>Total Employee</h4>
+            <h2 class="display-4 fw-bold">[ {{ stats.employees }} ]</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-stat bg-supplier">
+            <h3><i class="fas fa-truck-field mb-2"></i></h3>
+            <h4>Total Supplier</h4>
+            <h2 class="display-4 fw-bold">[ {{ stats.suppliers }} ]</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-stat bg-category">
+            <h3><i class="fas fa-tags mb-2"></i></h3>
+            <h4>Total Category</h4>
+            <h2 class="display-4 fw-bold">[ {{ stats.categories }} ]</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-stat bg-product">
+            <h3><i class="fas fa-boxes-stacked mb-2"></i></h3>
+            <h4>Total Product</h4>
+            <h2 class="display-4 fw-bold">[ {{ stats.products }} ]</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-stat bg-sales">
+            <h3><i class="fas fa-file-invoice-dollar mb-2"></i></h3>
+            <h4>Total Sales</h4>
+            <h2 class="display-4 fw-bold">[ {{ stats.sales }} ]</h2>
+        </div>
+    </div>
+</div>
+{% endblock %}

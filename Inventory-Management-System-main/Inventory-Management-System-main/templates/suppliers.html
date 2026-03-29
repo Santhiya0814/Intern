@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mt-3">
+        <div class="col-md-12">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Supplier Management</h5>
+                    <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#supplierModal" onclick="clearForm()">
+                        <i class="fas fa-plus"></i> Add Supplier
+                    </button>
+                </div>
+                <div class="card-body">
+                    {% with messages = get_flashed_messages() %}
+                      {% if messages %}
+                        {% for message in messages %}
+                          <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                          </div>
+                        {% endfor %}
+                      {% endif %}
+                    {% endwith %}
+
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Invoice</th>
+                                    <th>Name</th>
+                                    <th>Contact</th>
+                                    <th>Description</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for sup in suppliers %}
+                                <tr>
+                                    <td>{{ sup.invoice }}</td>
+                                    <td>{{ sup.name }}</td>
+                                    <td>{{ sup.contact }}</td>
+                                    <td>{{ sup.desc }}</td>
+                                    <td>
+                                        <button class="btn btn-info btn-sm" onclick="editSupplier({{ sup | tojson }})">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <form action="{{ url_for('suppliers') }}" method="POST" class="d-inline">
+                                            <input type="hidden" name="invoice" value="{{ sup.invoice }}">
+                                            <input type="hidden" name="action" value="delete">
+                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="supplierModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('suppliers') }}" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Add Supplier</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="invoice" id="sup_invoice">
+                    <input type="hidden" name="action" id="sup_action" value="add">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Name</label>
+                            <input type="text" name="name" id="sup_name" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Contact</label>
+                            <input type="text" name="contact" id="sup_contact" class="form-control" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Description</label>
+                            <textarea name="desc" id="sup_desc" class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function clearForm() {
+    document.getElementById('modalTitle').innerText = 'Add Supplier';
+    document.getElementById('sup_action').value = 'add';
+    document.getElementById('sup_invoice').value = '';
+    document.querySelectorAll('#supplierModal input:not([type=hidden]), #supplierModal textarea').forEach(el => el.value = '');
+}
+
+function editSupplier(sup) {
+    document.getElementById('modalTitle').innerText = 'Edit Supplier';
+    document.getElementById('sup_action').value = 'update';
+    document.getElementById('sup_invoice').value = sup.invoice;
+    document.getElementById('sup_name').value = sup.name;
+    document.getElementById('sup_contact').value = sup.contact;
+    document.getElementById('sup_desc').value = sup.desc;
+    
+    var myModal = new bootstrap.Modal(document.getElementById('supplierModal'));
+    myModal.show();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mt-3">
+        <div class="col-md-12">
+            <div class="card shadow">
+                <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Product Management</h5>
+                    <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#productModal" onclick="clearForm()">
+                        <i class="fas fa-plus"></i> Add Product
+                    </button>
+                </div>
+                <div class="card-body">
+                    {% with messages = get_flashed_messages() %}
+                      {% if messages %}
+                        {% for message in messages %}
+                          <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                          </div>
+                        {% endfor %}
+                      {% endif %}
+                    {% endwith %}
+
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>PID</th>
+                                    <th>Category</th>
+                                    <th>Supplier</th>
+                                    <th>Name</th>
+                                    <th>Price</th>
+                                    <th>Qty</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for prod in products %}
+                                <tr>
+                                    <td>{{ prod.pid }}</td>
+                                    <td>{{ prod.Category }}</td>
+                                    <td>{{ prod.Supplier }}</td>
+                                    <td>{{ prod.name }}</td>
+                                    <td>{{ prod.price }}</td>
+                                    <td>{{ prod.qty }}</td>
+                                    <td>
+                                        <span class="badge {{ 'bg-success' if prod.status == 'Active' else 'bg-danger' }}">
+                                            {{ prod.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-info btn-sm" onclick="editProduct({{ prod | tojson }})">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <form action="{{ url_for('products') }}" method="POST" class="d-inline">
+                                            <input type="hidden" name="pid" value="{{ prod.pid }}">
+                                            <input type="hidden" name="action" value="delete">
+                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="productModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('products') }}" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Add Product</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="pid" id="prod_pid">
+                    <input type="hidden" name="action" id="prod_action" value="add">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Category</label>
+                            <select name="category" id="prod_category" class="form-select">
+                                <option>Select</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.name }}">{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Supplier</label>
+                            <select name="supplier" id="prod_supplier" class="form-select">
+                                <option>Select</option>
+                                {% for sup in suppliers %}
+                                <option value="{{ sup.name }}">{{ sup.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Product Name</label>
+                            <input type="text" name="name" id="prod_name" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Price</label>
+                            <input type="text" name="price" id="prod_price" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Quantity</label>
+                            <input type="text" name="qty" id="prod_qty" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Status</label>
+                            <select name="status" id="prod_status" class="form-select">
+                                <option>Active</option>
+                                <option>Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function clearForm() {
+    document.getElementById('modalTitle').innerText = 'Add Product';
+    document.getElementById('prod_action').value = 'add';
+    document.getElementById('prod_pid').value = '';
+    document.querySelectorAll('#productModal input:not([type=hidden]), #productModal select').forEach(el => el.value = el.tagName === 'SELECT' ? (el.options[0].value) : '');
+}
+
+function editProduct(prod) {
+    document.getElementById('modalTitle').innerText = 'Edit Product';
+    document.getElementById('prod_action').value = 'update';
+    document.getElementById('prod_pid').value = prod.pid;
+    document.getElementById('prod_category').value = prod.Category;
+    document.getElementById('prod_supplier').value = prod.Supplier;
+    document.getElementById('prod_name').value = prod.name;
+    document.getElementById('prod_price').value = prod.price;
+    document.getElementById('prod_qty').value = prod.qty;
+    document.getElementById('prod_status').value = prod.status;
+    
+    var myModal = new bootstrap.Modal(document.getElementById('productModal'));
+    myModal.show();
+}
+</script>
+{% endblock %}

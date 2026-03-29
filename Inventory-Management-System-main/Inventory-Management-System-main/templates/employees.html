@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mt-3">
+        <div class="col-md-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Employee Management</h5>
+                    <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#employeeModal" onclick="clearForm()">
+                        <i class="fas fa-plus"></i> Add Employee
+                    </button>
+                </div>
+                <div class="card-body">
+                    {% with messages = get_flashed_messages() %}
+                      {% if messages %}
+                        {% for message in messages %}
+                          <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                          </div>
+                        {% endfor %}
+                      {% endif %}
+                    {% endwith %}
+
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>EID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Gender</th>
+                                    <th>Contact</th>
+                                    <th>Type</th>
+                                    <th>Salary</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for emp in employees %}
+                                <tr>
+                                    <td>{{ emp.eid }}</td>
+                                    <td>{{ emp.name }}</td>
+                                    <td>{{ emp.email }}</td>
+                                    <td>{{ emp.gender }}</td>
+                                    <td>{{ emp.contact }}</td>
+                                    <td>{{ emp.utype }}</td>
+                                    <td>{{ emp.salary }}</td>
+                                    <td>
+                                        <button class="btn btn-info btn-sm" onclick="editEmployee({{ emp | tojson }})">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <form action="{{ url_for('employees') }}" method="POST" class="d-inline">
+                                            <input type="hidden" name="eid" value="{{ emp.eid }}">
+                                            <input type="hidden" name="action" value="delete">
+                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="employeeModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form action="{{ url_for('employees') }}" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Add Employee</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="eid" id="emp_eid">
+                    <input type="hidden" name="action" id="emp_action" value="add">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Name</label>
+                            <input type="text" name="name" id="emp_name" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" id="emp_email" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Gender</label>
+                            <select name="gender" id="emp_gender" class="form-select">
+                                <option>Male</option>
+                                <option>Female</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Contact</label>
+                            <input type="text" name="contact" id="emp_contact" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Salary</label>
+                            <input type="text" name="salary" id="emp_salary" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">DOB</label>
+                            <input type="date" name="dob" id="emp_dob" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">DOJ</label>
+                            <input type="date" name="doj" id="emp_doj" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Password</label>
+                            <input type="password" name="pass" id="emp_pass" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">User Type</label>
+                            <select name="utype" id="emp_utype" class="form-select">
+                                <option>Admin</option>
+                                <option>Employee</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Address</label>
+                            <textarea name="address" id="emp_address" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function clearForm() {
+    document.getElementById('modalTitle').innerText = 'Add Employee';
+    document.getElementById('emp_action').value = 'add';
+    document.getElementById('emp_eid').value = '';
+    document.querySelectorAll('#employeeModal input:not([type=hidden]), #employeeModal select, #employeeModal textarea').forEach(el => el.value = '');
+}
+
+function editEmployee(emp) {
+    document.getElementById('modalTitle').innerText = 'Edit Employee';
+    document.getElementById('emp_action').value = 'update';
+    document.getElementById('emp_eid').value = emp.eid;
+    document.getElementById('emp_name').value = emp.name;
+    document.getElementById('emp_email').value = emp.email;
+    document.getElementById('emp_gender').value = emp.gender;
+    document.getElementById('emp_contact').value = emp.contact;
+    document.getElementById('emp_salary').value = emp.salary;
+    document.getElementById('emp_dob').value = emp.dob;
+    document.getElementById('emp_doj').value = emp.doj;
+    document.getElementById('emp_pass').value = emp.pass;
+    document.getElementById('emp_utype').value = emp.utype;
+    document.getElementById('emp_address').value = emp.address;
+    
+    var myModal = new bootstrap.Modal(document.getElementById('employeeModal'));
+    myModal.show();
+}
+</script>
+{% endblock %}
